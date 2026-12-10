@@ -11,21 +11,28 @@ if not groq_api_key:
 llm = OpenAI(api_key=groq_api_key, base_url="https://api.groq.com/openai/v1")
 
 
-messages = []
+messages = [
+    {
+        "role": "system",
+        "content": "You are a helpful assistant that greets the user and answers questions to the best of your ability."
+    }
+]
 
+total_tokens_used = 0
 
 def bot(user_input):
-
+    global total_tokens_used
     messages.append({"role": "user", "content": user_input})
-    response = llm.chat.completions.create(
+    api_response = llm.chat.completions.create(
         model="openai/gpt-oss-20b",
         messages=messages
     )
 
-
-    response = response.choices[0].message.content
-    messages.append({"role": "assistant", "content": response})
-    return response
+    response_text = api_response.choices[0].message.content
+    messages.append({"role": "assistant", "content": response_text})
+    if api_response.usage:
+        total_tokens_used += api_response.usage.total_tokens
+    return response_text
 
 def chat():
     while True:
@@ -39,6 +46,7 @@ def chat():
 def main():
 
     chat()
+    print(f"Total tokens used: {total_tokens_used}")
 
 if __name__ == "__main__":
     main()
